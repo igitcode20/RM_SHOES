@@ -1,0 +1,66 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-rm-bg text-rm-white font-sans antialiased;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-rm-bg;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-rm-panel rounded-full hover:bg-rm-gold;
+  }
+}
+
+@layer components {
+  /* BOTONES SÓLIDOS Y ELEGANTES */
+  .btn-primary {
+    @apply bg-rm-gold text-black font-bold px-6 py-3 rounded-xl transition-colors duration-200 
+           hover:bg-rm-gold-light active:bg-rm-gold focus:outline-none focus:ring-2 focus:ring-rm-gold focus:ring-offset-2 focus:ring-offset-rm-bg
+           disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2;
+  }
+
+  .btn-secondary {
+    @apply bg-rm-panel text-rm-white font-medium px-6 py-3 rounded-xl border border-rm-border transition-colors duration-200
+           hover:bg-rm-border active:bg-rm-card focus:outline-none flex items-center justify-center gap-2;
+  }
+
+  .btn-outline {
+    @apply border border-rm-gold text-rm-gold font-medium px-6 py-3 rounded-xl transition-colors duration-200
+           hover:bg-rm-gold hover:text-black active:bg-rm-gold-light flex items-center justify-center gap-2;
+  }
+
+  .btn-ghost {
+    @apply text-rm-gray hover:text-rm-gold font-medium px-4 py-2 rounded-lg transition-colors;
+  }
+
+  /* INPUTS LIMPIOS */
+  .input-field {
+    @apply w-full bg-rm-card border border-rm-border rounded-xl px-4 py-3 text-rm-white 
+           placeholder-rm-gray/50 text-sm focus:outline-none focus:border-rm-gold focus:ring-1 focus:ring-rm-gold 
+           transition-colors duration-200;
+  }
+
+  /* TARJETAS */
+  .card {
+    @apply bg-rm-card border border-rm-border rounded-2xl p-6;
+  }
+  .card-hover {
+    @apply hover:border-rm-gold/50 hover:shadow-[0_0_20px_rgba(212,175,55,0.1)] transition-all duration-300;
+  }
+
+  /* TEXTOS */
+  .label {
+    @apply block text-xs uppercase tracking-widest text-rm-gray mb-2 font-medium;
+  }
+  .title {
+    @apply font-serif text-3xl font-bold text-rm-white;
+  }
+}
