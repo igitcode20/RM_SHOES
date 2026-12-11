@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCarrito } from "../context/CarritoContext";
 
@@ -126,17 +127,65 @@ const IconSales = () => (
     />
   </svg>
 );
+const IconMenu = () => (
+  <svg
+    className="w-6 h-6"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M4 6h16M4 12h16M4 18h16"
+    />
+  </svg>
+);
+const IconStore = () => (
+  <svg
+    className="w-5 h-5"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.519 2.03a3.004 3.004 0 01-.62 4.72M4.5 18.75h15"
+    />
+  </svg>
+);
 
 export default function Layout() {
   const { usuario, logout } = useAuth();
   const { cantidad } = useCarrito();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    setMenuAbierto(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuAbierto(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogout = () => {
     logout();
     navigate("/");
   };
 
+  // Definimos los links base según el rol
   const linksAdmin = [
     { to: "/admin", icon: <IconGrid />, label: "Dashboard" },
     { to: "/admin/productos", icon: "📦", label: "Productos" },
@@ -168,15 +217,23 @@ export default function Layout() {
     },
   ];
 
-  const links =
+  let links =
     usuario?.rol === "admin"
       ? linksAdmin
       : usuario?.rol === "trabajador"
         ? linksTrabajador
         : linksCliente;
 
+  // SI ES ADMIN O TRABAJADOR, LE AGREGAMOS EL BOTÓN PARA IR A LA TIENDA (CATÁLOGO)
+  if (usuario?.rol === "admin" || usuario?.rol === "trabajador") {
+    links = [
+      { to: "/", icon: <IconStore />, label: "Ir a la Tienda" },
+      ...links,
+    ];
+  }
+
   return (
-    <div className="min-h-screen flex bg-rm-bg">
+    <div className="min-h-screen flex bg-rm-bg relative">
       {/* SIDEBAR DESKTOP */}
       <aside className="hidden lg:flex flex-col w-64 bg-rm-card border-r border-rm-border p-6 fixed top-0 left-0 bottom-0 z-40">
         <NavLink to="/" className="mb-10 flex items-center gap-3 px-2">
@@ -237,8 +294,73 @@ export default function Layout() {
         )}
       </aside>
 
-      {/* CONTENIDO */}
-      <main className="flex-1 lg:ml-64 min-h-screen pb-24 lg:pb-12">
+      {/* HEADER MÓVIL Y MENÚ FLOTANTE */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 bg-rm-bg/90 backdrop-blur-md border-b border-rm-border z-50 flex items-center justify-between px-4 py-3">
+        <NavLink to="/" className="flex items-center gap-2">
+          <img src="/logo.png" alt="RM" className="h-8 w-8 object-contain" />
+          <span className="font-serif text-lg font-bold text-white">
+            RM Shoes
+          </span>
+        </NavLink>
+
+        <div className="relative" ref={menuRef}>
+          <button
+            onClick={() => setMenuAbierto(!menuAbierto)}
+            className="text-white p-2 rounded-lg hover:bg-rm-panel transition-colors"
+          >
+            <IconMenu />
+          </button>
+
+          {/* MENÚ DESPLEGABLE FLOTANTE */}
+          {menuAbierto && (
+            <div className="absolute right-0 top-full mt-2 w-56 bg-rm-card/95 backdrop-blur-xl border border-rm-border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="p-2 space-y-1">
+                {links.map((l) => (
+                  <NavLink
+                    key={l.to}
+                    to={l.to}
+                    onClick={() => setMenuAbierto(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive ? "bg-rm-gold text-black" : "text-rm-gray hover:bg-rm-panel hover:text-white"}`
+                    }
+                  >
+                    {l.icon}
+                    <span>{l.label}</span>
+                  </NavLink>
+                ))}
+              </div>
+
+              {usuario && (
+                <div className="border-t border-rm-border p-2">
+                  <div className="flex items-center gap-3 px-3 py-2 mb-1">
+                    <div className="w-8 h-8 rounded-full bg-rm-panel border border-rm-border flex items-center justify-center text-rm-gold text-xs font-bold">
+                      {usuario.nombre.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="overflow-hidden">
+                      <p className="text-xs font-semibold text-white truncate">
+                        {usuario.nombre}
+                      </p>
+                      <p className="text-[10px] text-rm-gray capitalize">
+                        {usuario.rol}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-rm-danger hover:bg-rm-danger/10 transition-colors"
+                  >
+                    <IconLogout />
+                    Cerrar Sesión
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* CONTENIDO PRINCIPAL */}
+      <main className="flex-1 lg:ml-64 min-h-screen pb-24 lg:pb-12 pt-16 lg:pt-0">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
           <Outlet />
         </div>
@@ -251,7 +373,7 @@ export default function Layout() {
             key={l.to}
             to={l.to}
             className={({ isActive }) =>
-              `relative flex items-center justify-center w-12 h-12 rounded-full transition-all flex-shrink-0 ${isActive ? "bg-rm-gold text-black" : "text-rm-gray"}`
+              `relative flex items-center justify-center w-12 h-12 rounded-full transition-all flex-shrink-0 ${isActive ? "bg-rm-gold text-black" : "text-rm-gray hover:bg-rm-panel"}`
             }
           >
             {l.icon}
